@@ -1,0 +1,24 @@
+{
+	"title_error": {
+		"ru": "Ошибка!",
+		"en": "Error!"
+	},
+	"close": {
+		"ru": "Закрыть",
+		"en": "Close"
+	},
+	
+	"tile_transforms_useless": {
+		"ru": "Трансформации бесполезны для этого тайла.",
+		"en": "Transforms are useless for this tile."
+	},
+	
+	"too_many_opened_windows": {
+		"ru": "Не могу открыть новое окно, так как их открыто слишком много.",
+		"en": "Cannot open new window as there's too much opened."
+	},
+	"close_other_windows": {
+		"ru": "Закрыть остальные окна",
+		"en": "Close other windows"
+	}
+}

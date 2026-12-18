@@ -1,0 +1,54 @@
+local PAUSE = 400
+local STEPMUL = 96
+
+local debugger = {
+	enabled = true,
+
+	label = {
+		text = 'memory in use: ...',
+		position = vmath.vector3(50, 50, 0),
+		color = vmath.vector4(1, 1, 1, 1)
+	},
+
+	timer = nil,
+}
+
+local function debug_updater()
+	local current_alloc = collectgarbage('count')
+	debugger.label.text = string.format('Lua mem: %d KB', current_alloc)
+
+	--[[
+	if current_alloc >= 4096 then
+		print("gc: emergency cleanup (step size = 1280)")
+		collectgarbage("step", 1280)
+	end
+	]]
+end
+
+local function configure_gc()
+	print(string.format('gc: pause = %d; stepmul = %d', PAUSE, STEPMUL))
+
+	collectgarbage('setpause', PAUSE)
+	collectgarbage('setstepmul', STEPMUL)
+end
+
+function init()
+	if debugger.enabled then
+		local running_timer = debugger.timer
+		if running_timer then
+			timer.cancel(running_timer)
+		end
+
+		debugger.timer = timer.delay(0.1, true, debug_updater)
+	end
+
+	configure_gc()
+end
+
+on_reload = init
+
+function update()
+	if debugger.enabled then
+		msg.post('@render:', 'draw_debug_text', debugger.label)
+	end
+end

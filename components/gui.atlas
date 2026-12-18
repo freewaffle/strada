@@ -1,0 +1,16 @@
+images {
+  image: "/assets/gui/images/widgets/panel.png"
+}
+images {
+  image: "/assets/gui/images/widgets/window.png"
+}
+images {
+  image: "/assets/gui/images/icons/string_input.png"
+}
+images {
+  image: "/assets/gui/images/icons/number_input.png"
+}
+images {
+  image: "/assets/editor/images/hi.jpg"
+}
+extrude_borders: 2

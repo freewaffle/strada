@@ -1,0 +1,30 @@
+profiles {
+  name: "16:9"
+  qualifiers {
+    width: 1280
+    height: 720
+  }
+  qualifiers {
+    width: 1920
+    height: 1080
+  }
+  qualifiers {
+    width: 640
+    height: 360
+  }
+}
+profiles {
+  name: "4:3"
+  qualifiers {
+    width: 768
+    height: 576
+  }
+  qualifiers {
+    width: 640
+    height: 480
+  }
+  qualifiers {
+    width: 1024
+    height: 768
+  }
+}

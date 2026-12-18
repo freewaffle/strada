@@ -1,0 +1,127 @@
+images {
+  image: "/assets/editor/images/minitiles/road.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/water.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/eraser.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/none.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/invalid.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_living_fill.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_living_wall.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_market_fill.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_market_wall.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_culture_corner.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_culture_dwall.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_culture_fill.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_culture_rcorner.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_culture_square.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_culture_wall.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_factory_corner.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_factory_dwall.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_factory_fill.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_factory_rcorner.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_factory_square.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_factory_wall.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_living_corner.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_living_dwall.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_living_rcorner.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_living_semisquare.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_living_square.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_market_corner.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_market_dwall.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_market_rcorner.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_market_semisquare.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_market_square.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_regular_corner.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_regular_dwall.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_regular_fill.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_regular_rcorner.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_regular_square.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_regular_wall.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_culture_semisquare.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_factory_semisquare.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/building_regular_semisquare.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/grass.png"
+}
+images {
+  image: "/assets/editor/images/minitiles/sand.png"
+}
+extrude_borders: 2

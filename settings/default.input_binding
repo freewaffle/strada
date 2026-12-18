@@ -1,0 +1,52 @@
+key_trigger {
+  input: KEY_W
+  action: "move_forward"
+}
+key_trigger {
+  input: KEY_S
+  action: "move_backward"
+}
+key_trigger {
+  input: KEY_A
+  action: "turn_left"
+}
+key_trigger {
+  input: KEY_D
+  action: "turn_right"
+}
+key_trigger {
+  input: KEY_TAB
+  action: "toggle_tile_picker"
+}
+key_trigger {
+  input: KEY_E
+  action: "select_tile_eraser"
+}
+key_trigger {
+  input: KEY_X
+  action: "flip_tile_x"
+}
+key_trigger {
+  input: KEY_Y
+  action: "flip_tile_y"
+}
+key_trigger {
+  input: KEY_Z
+  action: "rotate_tile_clockwise"
+}
+mouse_trigger {
+  input: MOUSE_BUTTON_LEFT
+  action: "mouse_lclick"
+}
+mouse_trigger {
+  input: MOUSE_BUTTON_MIDDLE
+  action: "mouse_mclick"
+}
+mouse_trigger {
+  input: MOUSE_WHEEL_UP
+  action: "zoom_in"
+}
+mouse_trigger {
+  input: MOUSE_WHEEL_DOWN
+  action: "zoom_out"
+}

@@ -1,0 +1,105 @@
+[project]
+title = Strada
+developer = freewaffle
+custom_resources = gres
+dependencies#0 = https://github.com/britzl/defold-clipboard/archive/master.zip
+
+[bootstrap]
+main_collection = /editor/editor.collectionc
+
+[input]
+game_binding = /settings/default.input_bindingc
+
+[display]
+width = 1280
+height = 720
+high_dpi = 1
+display_profiles = /settings/default.display_profilesc
+
+[windows]
+app_icon = /res/win_icon.ico
+
+[osx]
+app_icon = /res/osx_icon.icns
+
+[android]
+input_method = HiddenInputField
+
+[physics]
+gravity_y = -1000.0
+scale = 0.01
+velocity_threshold = 100.0
+max_collision_object_count = 64
+max_collisions = 32
+max_contacts = 64
+
+[html5]
+scale_mode = stretch
+
+[collection]
+max_instances = 512
+max_input_stack_entries = 8
+
+[collectionfactory]
+max_count = 64
+
+[collection_proxy]
+max_count = 4
+
+[factory]
+max_count = 64
+
+[gui]
+max_count = 32
+max_animation_count = 512
+max_particle_count = 512
+max_particlefx_count = 32
+
+[label]
+max_count = 32
+
+[light]
+max_count = 32
+
+[model]
+max_count = 64
+
+[mesh]
+max_count = 64
+
+[particle_fx]
+max_particle_count = 512
+max_particle_buffer_count = 512
+max_count = 32
+max_emitter_count = 32
+
+[sound]
+max_sound_data = 32
+max_sound_instances = 32
+max_component_count = 16
+
+[sprite]
+max_count = 64
+
+[tilemap]
+max_count = 4
+max_tile_count = 1024
+
+[graphics]
+default_texture_min_filter = nearest
+default_texture_mag_filter = nearest
+max_draw_calls = 512
+max_characters = 4096
+max_font_batches = 64
+max_debug_vertices = 5000
+opengl_version_hint = 0
+
+[profiler]
+enabled = 0
+
+[native_extension]
+app_manifest = /settings/game.appmanifest
+
+[liveupdate]
+enabled = 0
+

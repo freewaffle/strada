@@ -1,0 +1,4 @@
+[performance]
+cache_capacity = 40000
+non_editable_directories#0 = /external
+

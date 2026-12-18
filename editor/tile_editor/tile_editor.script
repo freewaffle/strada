@@ -1,0 +1,408 @@
+local TILEMAP = msg.url "editor:/map#tilemap"
+local TILE_PICKER = msg.url "editor:/map#tile_picker"
+local CAMERA = msg.url "editor:/camera#camera"
+local CAMERA_GO = msg.url "editor:/camera"
+local CURSOR = msg.url "editor:/cursor#sprite"
+local CURSOR_GO = msg.url "editor:/cursor"
+local EDITOR = msg.url "editor:/gui#main"
+
+local PROP_ORTHO_ZOOM = hash "orthographic_zoom"
+local PROP_TINT = hash "tint"
+
+local ACT_MOUSE_LCLICK = hash "mouse_lclick"
+local ACT_MOUSE_MCLICK = hash "mouse_mclick"
+local ACT_ZOOM_IN  = hash "zoom_in"
+local ACT_ZOOM_OUT = hash "zoom_out"
+local ACT_TOGGLE_TILE_PICKER = hash "toggle_tile_picker"
+local ACT_SELECT_TILE_ERASER = hash "select_tile_eraser"
+local ACT_FLIP_TILE_X = hash "flip_tile_x"
+local ACT_FLIP_TILE_Y = hash "flip_tile_y"
+local ACT_ROTATE_TILE_CLOCKWISE = hash "rotate_tile_clockwise"
+
+local MSG_ENABLE = hash "enable"
+local MSG_DISABLE = hash "disable"
+
+local MSG_UPDATE_BRUSH = hash "update_brush"
+local MSG_SHOW_TOAST = hash "show_toast"
+local MSG_UPDATE_CELL_POS = hash "update_cell_pos"
+
+local LAYER_GROUND = hash "ground"
+local LAYER_GRID = hash "grid"
+
+local CURSOR_TINT_DEFAULT = vmath.vector4(0.0, 0.5, 1.0, 1.0)
+local CURSOR_TINT_ERASER  = vmath.vector4(1.0, 0.0, 0.0, 1.0)
+
+local DRAW_GRID  = true
+local ERASE_GRID = false
+
+local TILESIZE = 128
+local TILESIZE_DIV_2 = 64 -- `TILESIZE / 2`
+
+local CAMERA_MOVEMENT_SENSIVITY = 1.0
+local CAMERA_ZOOMING_STEP = 0.4
+local CAMERA_MIN_ZOOM = 0.03
+local CAMERA_MAX_ZOOM = 1.25
+local CAMERA_DEFAULT_ZOOM = 1.0
+
+local GRID_OX, GRID_OY = 2, 2
+local GRID_W, GRID_H = 4, 4
+
+local state = require "editor.state"
+local minitiles = require "editor.minitiles"
+local locale_get = require "lib.locale.get"
+
+local strf = string.format
+
+local map_width  = -1
+local map_height = -1
+
+local is_picking_tile = false
+local brush = {
+	-- when `-1`, drawing operations are disabled.
+	tile = -1,
+	x_flip = false,
+	y_flip = false,
+	rotation = 0, -- 90 * rotation
+}
+
+local map_camera = {
+	pos = vmath.vector3(),
+	zoom = CAMERA_DEFAULT_ZOOM
+}
+
+local picker_camera = {
+	pos = vmath.vector3(),
+	zoom = 0.75
+}
+
+--- @type vector3
+local cursor_pos
+local cell_pos_x = 0
+local cell_pos_y = 0
+
+--- @type vector3
+local camera_pos
+local is_moving_camera = false
+
+local last_mouse_x = 0
+local last_mouse_y = 0
+
+local function set_upvalues()
+	local get_position = go.get_position
+	
+	cursor_pos = get_position(CURSOR_GO)
+	camera_pos = get_position(CAMERA_GO)
+
+	local camera_z = camera_pos.z
+
+	map_camera.pos.z = camera_z
+	picker_camera.pos.z = camera_z
+
+	local _, _, tw, th = tilemap.get_bounds(TILE_PICKER)
+	local width, height = tw * TILESIZE, th * TILESIZE
+
+	picker_camera.pos.x = width  / 2
+	picker_camera.pos.y = height / 2
+
+	_, _, map_width, map_height = tilemap.get_bounds(TILEMAP)
+end
+
+local function switch_tilemaps()
+	msg.post(TILE_PICKER, is_picking_tile and MSG_ENABLE or MSG_DISABLE)
+	msg.post(TILEMAP, is_picking_tile and MSG_DISABLE or MSG_ENABLE)
+end
+
+local function get_saved_camera()
+	return is_picking_tile and picker_camera or map_camera
+end
+
+local function set_tile_picker(mode)
+	local is_mode_changed = is_picking_tile ~= mode
+	if not is_mode_changed then return end
+	
+	local saved_camera = get_saved_camera()
+	
+	is_picking_tile = mode
+
+	-- switching cameras:
+
+	saved_camera.pos.x = camera_pos.x
+	saved_camera.pos.y = camera_pos.y
+	saved_camera.zoom  = camera.get_orthographic_zoom(CAMERA)
+
+	local to = get_saved_camera()
+	local to_pos = to.pos
+
+	go.set_position(to_pos, CAMERA_GO)
+	camera_pos = to_pos
+	camera.set_orthographic_zoom(CAMERA, to.zoom)
+
+	switch_tilemaps()
+end
+
+local function update_cursor_sprite()
+	local tile = brush.tile
+
+	msg.post(CURSOR_GO, (tile >= 0) and MSG_ENABLE or MSG_DISABLE)
+	go.set(CURSOR, PROP_TINT, (tile > 0) and CURSOR_TINT_DEFAULT or CURSOR_TINT_ERASER)
+end
+
+local function post_brush_update()
+	msg.post(EDITOR, MSG_UPDATE_BRUSH, brush)
+end
+
+local function set_brush_tile(index)
+	-- print(strf("brush.tile = %d", index))
+	brush.tile = index
+	post_brush_update()
+	update_cursor_sprite()
+	set_tile_picker(false)
+end
+
+local function reset_brush_transforms()
+	brush.rotation = 0
+	brush.x_flip = false
+	brush.y_flip = false
+end
+
+local function post_cell_pos()
+	msg.post(EDITOR, MSG_UPDATE_CELL_POS, { cell_pos_x, cell_pos_y })
+end
+
+--- cleans or draws grid on the `grid` tilemap layer.
+---
+--- use convenient `DRAW_GRID` and `ERASE_GRID` constants
+--- for the `mode` parameter.
+---
+--- @param mode boolean
+local function grid(mode)
+	local x = cell_pos_x - GRID_OX
+	local y = cell_pos_y - GRID_OY
+	local w = GRID_W
+	local h = GRID_H
+	
+	-- these shadows eliminate `UGET` in loops body,
+	-- leaving only simple `MOV`s and `CALL`.
+	local set_tile = tilemap.set_tile
+	local tilemap = TILEMAP
+	local layer = LAYER_GRID
+
+	local mw, mh = map_width - 2, map_height - 2
+
+	local is_drawing = mode == DRAW_GRID
+	local tile = is_drawing and 9 or 0
+
+	for iy = y, y+h do
+		for ix = x, x+w do
+			if (ix >= 1 and iy >= 1) and (ix <= mw and iy <= mh) then
+				set_tile(tilemap, layer, ix, iy, tile)
+			end
+		end
+	end
+end
+
+local function is_active()
+	return state.active_editor_tab == "map" and state.opened_windows == 0
+end
+
+function init()
+	set_upvalues()
+	
+	switch_tilemaps()
+	update_cursor_sprite()
+
+	msg.post("#", "acquire_input_focus")
+	print("tile_editor: acquired input focus")
+end
+
+on_reload = set_upvalues
+
+function on_input(self, action_id, action)
+	if not is_active() then return end
+	
+	local act_pressed = action.pressed
+
+	local saved_camera = get_saved_camera()
+
+	if act_pressed then
+		if action_id == ACT_TOGGLE_TILE_PICKER then
+			set_tile_picker(not is_picking_tile)
+			return
+		end
+
+		if action_id == ACT_SELECT_TILE_ERASER then
+			set_brush_tile(0)
+			return
+		end
+
+		local transforms_applied = false
+
+		if action_id == ACT_FLIP_TILE_X then
+			brush.x_flip = not brush.x_flip
+			transforms_applied = true
+			-- return
+		end
+
+		if action_id == ACT_FLIP_TILE_Y then
+			brush.y_flip = not brush.y_flip
+			transforms_applied = true
+			-- return
+		end
+
+		if action_id == ACT_ROTATE_TILE_CLOCKWISE then
+			local rotation = brush.rotation
+			
+			rotation = math.max(rotation + 1, 0)
+			if rotation > 3 then
+				rotation = 0
+			end
+
+			brush.rotation = rotation
+			
+			transforms_applied = true
+			-- return
+		end
+
+		local transforms_useless = not minitiles.can_be_transformed(brush.tile)
+		
+		if transforms_applied then
+			if transforms_useless then
+				if brush.tile > 0 then
+					msg.post(EDITOR, MSG_SHOW_TOAST, { text = locale_get("tile_transforms_useless") })
+				end
+				
+				reset_brush_transforms()
+			else
+				post_brush_update()
+			end
+		end
+	end
+	
+	if action_id == ACT_MOUSE_LCLICK then
+		if is_picking_tile and action.released then
+			local selected_tile = tilemap.get_tile(TILE_PICKER, LAYER_GROUND, cell_pos_x, cell_pos_y)
+			if selected_tile > 0 then
+				set_brush_tile(selected_tile)
+				reset_brush_transforms()
+				post_cell_pos()
+			end
+		elseif not is_picking_tile then
+			local tile = brush.tile
+			local tm = tilemap
+			
+			if tile > 0 then
+				local bitmask = 0
+				local rotation = brush.rotation
+
+				if rotation == 1 then
+					bitmask = bitmask + tm.ROTATE_90
+				elseif rotation == 2 then
+					bitmask = bitmask + tm.ROTATE_180
+				elseif rotation == 3 then
+					bitmask = bitmask + tm.ROTATE_270
+				end
+
+				if brush.x_flip then
+					bitmask = bitmask + tm.H_FLIP
+				end
+
+				if brush.y_flip then
+					bitmask = bitmask + tm.V_FLIP
+				end
+
+				--- @diagnostic disable-next-line: param-type-mismatch
+				tm.set_tile(TILEMAP, LAYER_GROUND, cell_pos_x, cell_pos_y, tile, bitmask)
+			elseif tile == 0 then
+				-- just erase and don't do anything else
+				tm.set_tile(TILEMAP, LAYER_GROUND, cell_pos_x, cell_pos_y, 0)
+			end
+		end
+		
+		return
+	end
+	
+	if action_id == ACT_MOUSE_MCLICK then
+		if act_pressed then
+			is_moving_camera = true
+			msg.post(CURSOR, MSG_DISABLE)
+			grid(ERASE_GRID)
+		elseif action.released then
+			is_moving_camera = false
+			msg.post(CURSOR, MSG_ENABLE)
+			grid(DRAW_GRID)
+		end
+		
+		return
+	end
+
+	if (action_id == ACT_ZOOM_IN or action_id == ACT_ZOOM_OUT) and not is_moving_camera then
+		local diff = (action_id == ACT_ZOOM_IN) and CAMERA_ZOOMING_STEP or -CAMERA_ZOOMING_STEP
+
+		local zoom = camera.get_orthographic_zoom(CAMERA)
+		zoom = vmath.clamp(zoom + diff * zoom, CAMERA_MIN_ZOOM, CAMERA_MAX_ZOOM)
+
+		saved_camera.zoom = zoom
+		go.animate(CAMERA, PROP_ORTHO_ZOOM, go.PLAYBACK_ONCE_FORWARD, zoom, go.EASING_OUTSINE, 0.2)
+		
+		return
+	end
+	
+	if not action_id then
+		---@type number
+		local mouse_x = action.screen_x
+		---@type number
+		local mouse_y = action.screen_y
+		
+		if is_moving_camera then
+			local prev = camera.screen_xy_to_world(last_mouse_x, last_mouse_y, CAMERA)
+			local curr = camera.screen_xy_to_world(mouse_x, mouse_y, CAMERA)
+
+			local delta_x = curr.x - prev.x
+			local delta_y = curr.y - prev.y
+
+			local pos = camera_pos
+			
+			pos.x = pos.x - delta_x * CAMERA_MOVEMENT_SENSIVITY
+			pos.y = pos.y - delta_y * CAMERA_MOVEMENT_SENSIVITY
+
+			-- note: `saved_camera.pos = pos` will link to exact same vector!
+
+			saved_camera.pos.x = pos.x
+			saved_camera.pos.y = pos.y
+			
+			go.set_position(pos, CAMERA_GO)
+		else
+			local world_pos = camera.screen_xy_to_world(mouse_x, mouse_y, CAMERA)
+			
+			local x = math.floor(world_pos.x / TILESIZE)
+			local y = math.floor(world_pos.y / TILESIZE)
+
+			x = vmath.clamp(x, 0, 149)
+			y = vmath.clamp(y, 0, 149)
+
+			local pos = cursor_pos
+
+			pos.x = x * TILESIZE + TILESIZE_DIV_2
+			pos.y = y * TILESIZE + TILESIZE_DIV_2
+
+			-- before
+			grid(ERASE_GRID)
+
+			cell_pos_x = x + 1
+			cell_pos_y = y + 1
+
+			-- after
+			if brush.tile >= 0 then
+				grid(DRAW_GRID)
+			end
+
+			go.set_position(pos, CURSOR)
+			post_cell_pos()
+		end
+
+		last_mouse_x = mouse_x
+		last_mouse_y = mouse_y
+
+		return
+	end
+end

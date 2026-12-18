@@ -1,0 +1,22 @@
+name: "game"
+instances {
+  id: "camera"
+  prototype: "/components/camera.go"
+}
+scale_along_z: 0
+embedded_instances {
+  id: "system"
+  data: "components {\n"
+  "  id: \"gc\"\n"
+  "  component: \"/game/gc.script\"\n"
+  "}\n"
+  ""
+}
+embedded_instances {
+  id: "map"
+  data: "components {\n"
+  "  id: \"tilemap\"\n"
+  "  component: \"/components/template.tilemap\"\n"
+  "}\n"
+  ""
+}

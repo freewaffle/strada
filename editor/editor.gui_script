@@ -1,0 +1,441 @@
+local MSG_UPDATE_BRUSH = hash "update_brush"
+local MSG_SHOW_TOAST = hash "show_toast"
+local MSG_UPDATE_CELL_POS = hash "update_cell_pos"
+
+local PROP_SIZE_X = hash "size.x"
+local PROP_SIZE_Y = hash "size.y"
+
+local PROP_POS_X = hash "position.x"
+local PROP_POS_Y = hash "position.y"
+
+local IMG_NONE = hash "none"
+local IMG_ERASER = hash "eraser"
+
+local COLOR_BLACK_TRANSP = vmath.vector4(0, 0, 0, 0)
+local COLOR_BLACK_NON_TRANSP = vmath.vector4(0, 0, 0, 1)
+
+local DEGREE_SIGN = "°"
+
+local state = require "editor.state"
+local minitiles = require "editor.minitiles"
+
+local strf = string.format
+
+local saved_tile = -1
+
+local nodes = {}
+
+local function get_nodes()
+	local node = gui.get_node
+
+	local list = {
+		"selected_tile_image",
+		"selected_tile_text",
+		"selected_tile_hint",
+
+		"toast",
+		"toast_text",
+
+		"template_window"
+	}
+
+	--- @diagnostic disable-next-line: redefined-local
+	local nodes = nodes
+
+	for _, item in ipairs(list) do
+		nodes[item] = node(item)
+	end
+end
+
+local wm = {}
+
+wm.window = {}
+wm.text = {}
+
+wm.windows = {}
+
+local function update_global_window_counter()
+	state.opened_windows = #wm.windows
+end
+
+local function check_widget(widget)
+	local function check(v)
+		assert(v ~= nil)
+	end
+
+	check(widget.id)
+	check(widget.nodes)
+	check(widget.nodes.root)
+end
+
+--- @param id string
+function wm.window.new(id)
+	if type(id) ~= "string" then
+		error("expected string in `id` param", 2)
+	end
+
+	if wm.windows[id] then
+		error(string.format("window with id %q already exist", id), 2)
+	end
+	
+	local hash = hash
+	
+	local tree = gui.clone_tree(nodes.template_window)
+	--pprint(tree)
+
+	--- @param id string
+	--- @diagnostic disable-next-line: redefined-local
+	local function get(id)
+		return assert(tree[hash(id)])
+	end
+
+	local win = {
+		id = id,
+		
+		nodes = {
+			body = get "template_window",
+			anchor = get "window_anchor",
+			head = get "window_head",
+			title = get "window_title",
+			contents = get "window_contents",
+			templates = get "templates"
+		},
+
+		templates = {
+			text = get "text",
+			button = get "button/box",
+			input = get "input",
+		},
+
+		widgets = {}
+	}
+
+	wm.windows[id] = win
+	update_global_window_counter()
+
+	return win
+end
+
+--- @param window table
+function wm.window.delete(window)
+	if type(window) ~= "table" then
+		error("expected table in `window` param", 2)
+	end
+
+	local body = assert(window.nodes.body, "unable to find `body` node")
+	local id = assert(window.id, "unable to resolve window id")
+
+	gui.delete_node(body)
+
+	window.nodes = nil
+
+	wm.windows[id] = nil
+	update_global_window_counter()
+end
+
+--- @param window table
+--- @param xsize number
+--- @param ysize number
+function wm.window.set_size(window, xsize, ysize)
+	if type(window) ~= "table" then
+		error("expected table in `window` param", 2)
+	end
+
+	if type(xsize) ~= "number" then
+		error("expected number in `xsize` param", 2)
+	end
+
+	if type(ysize) ~= "number" then
+		error("expected number in `ysize` param", 2)
+	end
+
+	local body = assert(window.nodes.body, "unable to find `body` node")
+	local anchor = assert(window.nodes.anchor, "unable to find `anchor` node")
+	local head = assert(window.nodes.head, "unable to find `head` node")
+
+	local set = gui.set
+
+	set(body, PROP_SIZE_X, xsize)
+	set(body, PROP_SIZE_Y, ysize)
+
+	set(head, PROP_SIZE_X, xsize - 4)
+	set(head, PROP_SIZE_Y, 37)
+
+	set(anchor, PROP_POS_X, (-xsize / 2) + 2)
+	set(anchor, PROP_POS_Y, ( ysize / 2) - 2)
+end
+
+--- @param window table
+--- @param text string
+function wm.window.set_title(window, text)
+	if type(window) ~= "table" then
+		error("expected table in `window` param", 2)
+	end
+
+	if type(text) ~= "string" then
+		error("expected string in `text` param", 2)
+	end
+
+	local title = window.nodes.title
+	if not title then
+		error("unable to set title: its node has been deleted", 2)
+	end
+
+	if string.len(text) > 0 then
+		gui.set_text(title, text)
+	else
+		print(strf("window %q: deleting the title node since new title text is empty", window.id))
+		gui.delete_node(title)
+		window.nodes.title = nil
+	end
+end
+
+--- @param window table
+--- @param id string
+local function delete_widget_fast(window, id)
+	gui.delete_node(window.widgets[id].node)
+	window.widgets[id] = nil
+end
+
+--- @param window table
+--- @param id string
+function wm.window.delete_widget(window, id)
+	if type(window) ~= "table" then
+		error("expected table in `window` param", 2)
+	end
+
+	local widget = window.widgets[id]
+	if not widget then
+		error(strf("widget %q undefined", id), 2)
+	end
+
+	delete_widget_fast(window, id)
+end
+
+--- @param window table
+--- @param id string
+--- @param x number
+--- @param y number
+function wm.window.set_widget_pos(window, id, x, y)
+	if type(window) ~= "table" then
+		error("expected table in `window` param", 2)
+	end
+
+	if type(id) ~= "string" then
+		error("expected string in `id` param", 2)
+	end
+
+	if type(x) ~= "number" then
+		error("expected number in `x` param", 2)
+	end
+
+	if type(y) ~= "number" then
+		error("expected number in `y` param", 2)
+	end
+
+	local widget = window.widgets[id]
+	if not widget then
+		error(strf("widget %q undefined", id), 2)
+	end
+
+	local root = assert(widget.nodes.root, "unable to find `body` node")
+
+	gui.set(root, PROP_POS_X, x)
+	gui.set(root, PROP_POS_Y, -y)
+end
+
+--- @param window table
+function wm.window.ready(window)
+	if type(window) ~= "table" then
+		error("expected table in `window` param", 2)
+	end
+
+	local templates = window.nodes.templates
+	if not templates then
+		error("unable to find `templates` node", 2)
+	end
+
+	local body = window.nodes.body
+	if not body then
+		error("unable to find `body` node", 2)
+	end
+
+	gui.delete_node(templates)
+	gui.set_enabled(body, true)
+	
+	window.templates = nil
+end
+
+--- @param window table
+--- @param id string
+--- @param text string?
+function wm.text.add(window, id, text)
+	if type(window) ~= "table" then
+		error("expected table in `window` param", 2)
+	end
+
+	if type(id) ~= "string" then
+		error("expected string in `id` param", 2)
+	end
+
+	if window.widgets[id] then
+		error(strf("widget with id %q is already defined", id), 2)
+	end
+
+	local ty = type(text)
+	if ty ~= "string" and ty ~= "nil" then
+		error("expected string or nil in `text` param", 2)
+	end
+
+	local node = gui.clone(window.templates.text)
+	gui.set_parent(node, window.nodes.contents)
+
+	if text then
+		gui.set_text(node, text)
+	end
+
+	window.widgets[id] = {
+		kind = "text",
+
+		nodes = {
+			root = node
+		}
+	}
+end
+
+--- @param window table
+--- @param id string
+--- @param text string
+function wm.text.set(window, id, text)
+	if type(window) ~= "table" then
+		error("expected table in `window` param", 2)
+	end
+
+	if type(id) ~= "string" then
+		error("expected string in `id` param", 2)
+	end
+
+	if type(text) ~= "string" then
+		error("expected string in `text` param", 2)
+	end
+
+	local widget = window.widgets[id]
+	if not widget then
+		error(strf("widget %q undefined", id), 2)
+	elseif widget.kind ~= "text" then
+		error(strf("widget %q is not a text", id), 2)
+	end
+
+	gui.set_text(widget.nodes.root, text)
+end
+
+function init()
+	get_nodes()
+
+	local win = wm.window.new("win3")
+	wm.window.set_size(win, 500, 250)
+	wm.window.set_title(win, "Сообщение от freewaffle")
+
+	wm.text.add(win, "hello_world", "привет русланмеф!!!!")
+
+	wm.window.ready(win)
+
+	--wm.window.delete(win)
+end
+
+on_reload = get_nodes
+
+function on_message(self, message_id, message)
+	local have_message = message ~= nil
+	
+	if message_id == MSG_UPDATE_BRUSH then
+		assert(have_message, "missing table")
+
+		local tile = message.tile
+		local rotation = message.rotation
+		local x_flip = message.x_flip
+		local y_flip = message.y_flip
+
+		--- @type hash
+		local image
+		--- @type string
+		local text
+		
+		if tile == -1 then
+			image = IMG_NONE
+			text = "(не выбран)"
+		elseif tile == 0 then
+			image = IMG_ERASER
+			text = "Стёрка"
+		else
+			local minitile = minitiles.get(tile)
+			image = minitile.hash
+			text  = minitile.name
+		end
+
+		saved_tile = tile
+
+		local rotation_applied = rotation > 0
+		local flip_applied = x_flip == true or y_flip == true
+		local transforms_applied = rotation_applied or flip_applied
+
+		if transforms_applied then
+			text = text .. ", "
+
+			if x_flip then
+				text = text .. "X"
+
+				if y_flip then
+					text = text .. "/"
+				end
+			end
+
+			if y_flip then
+				text = text .. "Y"
+			end
+
+			if flip_applied then
+				text = text .. " flip"
+
+				if rotation_applied then
+					text = text .. ", "
+				end
+			end
+
+			if rotation_applied then
+				local degrees = 90 * rotation
+				text = text .. string.format("%d%s", degrees, DEGREE_SIGN)
+			end
+		end
+
+		if saved_tile == -1 then
+			gui.set_text(nodes.selected_tile_hint, "[TAB] - выбор тайла")
+		end
+
+		gui.play_flipbook(nodes.selected_tile_image, image)
+		gui.set_text(nodes.selected_tile_text, text)
+		
+		return
+	end
+
+	if message_id == MSG_SHOW_TOAST then
+		assert(have_message, "missing table")
+
+		gui.set_text(nodes.toast_text, message.text)
+		gui.set_color(nodes.toast, COLOR_BLACK_NON_TRANSP)
+		gui.animate(nodes.toast, gui.PROP_COLOR, COLOR_BLACK_TRANSP, gui.EASING_LINEAR, 1, 1.5)
+		
+		return
+	end
+
+	if message_id == MSG_UPDATE_CELL_POS then
+		assert(have_message, "missing table")
+		
+		if saved_tile >= 0 then
+			local text = string.format("Клетка %d, %d", message[1], message[2])
+			gui.set_text(nodes.selected_tile_hint, text)
+		end
+
+		return
+	end
+end

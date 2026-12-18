@@ -1,0 +1,9 @@
+font: "/assets/gui/fonts/better_vcr.ttf"
+material: "/builtins/fonts/font.material"
+size: 16
+antialias: 0
+characters: " !\"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\320\271\321\206\321\203\320\272\320\265\320\275\320\263\321\210\321\211\320\267\321\205\321\212\321\204\321\213\320\262\320\260\320\277\321\200\320\276\320\273\320\264\320\266\321\215\321\217\321\207\321\201\320\274\320\270\321\202\321\214\320\261\321\216"
+styles {
+  name: "default"
+}
+runtime: true

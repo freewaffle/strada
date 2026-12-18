@@ -1,0 +1,530 @@
+script: "/editor/editor.gui_script"
+fonts {
+  name: "default"
+  font: "/components/fonts/default.font"
+}
+fonts {
+  name: "mono"
+  font: "/components/fonts/mono.font"
+}
+textures {
+  name: "gui"
+  texture: "/components/gui.atlas"
+}
+textures {
+  name: "minitiles"
+  texture: "/editor/minitiles.atlas"
+}
+nodes {
+  position {
+    x: 25.0
+    y: 25.0
+  }
+  size {
+    x: 1230.0
+    y: 114.0
+  }
+  color {
+    x: 0.25
+    y: 0.25
+    z: 0.25
+  }
+  type: TYPE_BOX
+  texture: "gui/panel"
+  id: "bottom"
+  pivot: PIVOT_SW
+  inherit_alpha: true
+  slice9 {
+    x: 2.0
+    y: 2.0
+    z: 2.0
+    w: 2.0
+  }
+}
+nodes {
+  position {
+    x: 12.0
+    y: 102.0
+  }
+  size {
+    x: 1.0
+    y: 1.0
+  }
+  type: TYPE_BOX
+  id: "bottom_root"
+  parent: "bottom"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  visible: false
+}
+nodes {
+  size {
+    x: 200.0
+    y: 32.0
+  }
+  type: TYPE_BOX
+  id: "tab_selector"
+  pivot: PIVOT_NW
+  parent: "bottom_root"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  visible: false
+}
+nodes {
+  type: TYPE_TEMPLATE
+  id: "file_tab_button"
+  parent: "tab_selector"
+  inherit_alpha: true
+  template: "/components/widgets/button.gui"
+}
+nodes {
+  size {
+    x: 96.0
+    y: 32.0
+  }
+  type: TYPE_BOX
+  id: "file_tab_button/box"
+  parent: "file_tab_button"
+  overridden_fields: 4
+  template_node_child: true
+}
+nodes {
+  position {
+    x: 48.0
+    y: -16.0
+  }
+  size {
+    x: 64.0
+    y: 24.0
+  }
+  type: TYPE_TEXT
+  text: "\320\244\320\260\320\271\320\273"
+  id: "file_tab_button/text"
+  parent: "file_tab_button/box"
+  overridden_fields: 1
+  overridden_fields: 4
+  overridden_fields: 8
+  template_node_child: true
+}
+nodes {
+  position {
+    x: 106.0
+  }
+  type: TYPE_TEMPLATE
+  id: "map_tab_button"
+  parent: "tab_selector"
+  inherit_alpha: true
+  template: "/components/widgets/button.gui"
+}
+nodes {
+  size {
+    x: 96.0
+    y: 32.0
+  }
+  type: TYPE_BOX
+  id: "map_tab_button/box"
+  parent: "map_tab_button"
+  overridden_fields: 4
+  template_node_child: true
+}
+nodes {
+  position {
+    x: 48.0
+    y: -16.0
+  }
+  size {
+    x: 64.0
+    y: 24.0
+  }
+  type: TYPE_TEXT
+  text: "\320\232\320\260\321\200\321\202\320\260"
+  id: "map_tab_button/text"
+  parent: "map_tab_button/box"
+  overridden_fields: 1
+  overridden_fields: 4
+  overridden_fields: 8
+  template_node_child: true
+}
+nodes {
+  position {
+    x: 210.0
+  }
+  size {
+    x: 996.0
+    y: 32.0
+  }
+  color {
+    x: 0.5019608
+    y: 0.5019608
+    z: 0.5019608
+  }
+  type: TYPE_TEXT
+  text: "unnamed"
+  font: "default"
+  id: "filename"
+  pivot: PIVOT_NW
+  parent: "bottom_root"
+  inherit_alpha: true
+  font_size: 32.0
+}
+nodes {
+  position {
+    y: -42.0
+  }
+  size {
+    x: 280.0
+    y: 48.0
+  }
+  type: TYPE_BOX
+  id: "selected_tile"
+  pivot: PIVOT_NW
+  parent: "bottom_root"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  visible: false
+}
+nodes {
+  size {
+    x: 48.0
+    y: 48.0
+  }
+  type: TYPE_BOX
+  texture: "minitiles/none"
+  id: "selected_tile_image"
+  pivot: PIVOT_NW
+  parent: "selected_tile"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 58.0
+  }
+  size {
+    x: 220.0
+    y: 24.0
+  }
+  color {
+    x: 0.5019608
+    y: 0.5019608
+    z: 0.5019608
+  }
+  type: TYPE_TEXT
+  text: "[TAB] - \320\262\321\213\320\261\320\276\321\200 \321\202\320\260\320\271\320\273\320\260"
+  font: "default"
+  id: "selected_tile_hint"
+  pivot: PIVOT_NW
+  parent: "selected_tile"
+  inherit_alpha: true
+  font_size: 24.0
+}
+nodes {
+  position {
+    x: 58.0
+    y: -24.0
+  }
+  size {
+    x: 140.0
+    y: 24.0
+  }
+  type: TYPE_TEXT
+  text: "(\320\275\320\265 \320\262\321\213\320\261\321\200\320\260\320\275)"
+  font: "default"
+  id: "selected_tile_text"
+  pivot: PIVOT_NW
+  parent: "selected_tile"
+  inherit_alpha: true
+  font_size: 24.0
+}
+nodes {
+  position {
+    x: 640.0
+    y: 360.0
+  }
+  type: TYPE_BOX
+  id: "windows"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  visible: false
+}
+nodes {
+  type: TYPE_BOX
+  id: "dynamic_windows"
+  parent: "windows"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  visible: false
+}
+nodes {
+  size {
+    x: 500.0
+    y: 150.0
+  }
+  color {
+    x: 0.5
+    y: 0.5
+    z: 0.5
+  }
+  type: TYPE_BOX
+  texture: "gui/panel"
+  id: "template_window"
+  parent: "dynamic_windows"
+  inherit_alpha: true
+  slice9 {
+    x: 2.0
+    y: 2.0
+    z: 2.0
+    w: 2.0
+  }
+  clipping_mode: CLIPPING_MODE_STENCIL
+  enabled: false
+}
+nodes {
+  position {
+    x: -248.0
+    y: 73.0
+  }
+  type: TYPE_BOX
+  id: "window_anchor"
+  parent: "template_window"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  visible: false
+}
+nodes {
+  size {
+    x: 496.0
+    y: 37.0
+  }
+  color {
+    x: 0.05
+    y: 0.05
+    z: 0.05
+  }
+  type: TYPE_BOX
+  id: "window_head"
+  pivot: PIVOT_NW
+  parent: "window_anchor"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+nodes {
+  position {
+    x: 10.0
+    y: -5.0
+  }
+  size {
+    x: 175.0
+    y: 32.0
+  }
+  color {
+    x: 0.5019608
+    y: 0.5019608
+    z: 0.5019608
+  }
+  type: TYPE_TEXT
+  text: "[window title]"
+  font: "default"
+  id: "window_title"
+  pivot: PIVOT_NW
+  parent: "window_head"
+  inherit_alpha: true
+  font_size: 32.0
+}
+nodes {
+  position {
+    x: 10.0
+    y: -47.0
+  }
+  type: TYPE_BOX
+  id: "window_contents"
+  parent: "window_anchor"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  visible: false
+}
+nodes {
+  type: TYPE_BOX
+  id: "templates"
+  parent: "window_contents"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  enabled: false
+  visible: false
+}
+nodes {
+  size {
+    x: 75.0
+    y: 32.0
+  }
+  type: TYPE_TEXT
+  font: "default"
+  id: "text"
+  pivot: PIVOT_NW
+  parent: "templates"
+  inherit_alpha: true
+  font_size: 32.0
+}
+nodes {
+  position {
+    y: -37.0
+  }
+  size {
+    x: 476.0
+    y: 28.0
+  }
+  type: TYPE_BOX
+  id: "input"
+  pivot: PIVOT_NW
+  parent: "templates"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  visible: false
+}
+nodes {
+  position {
+    x: 14.0
+    y: -14.0
+  }
+  color {
+    x: 0.5019608
+    y: 0.5019608
+    z: 0.5019608
+  }
+  type: TYPE_BOX
+  texture: "gui/string_input"
+  id: "input_icon"
+  parent: "input"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+nodes {
+  position {
+    x: 33.0
+  }
+  size {
+    x: 443.0
+    y: 28.0
+  }
+  color {
+    x: 0.3019608
+    y: 0.3019608
+    z: 0.3019608
+  }
+  type: TYPE_BOX
+  texture: "gui/panel"
+  id: "input_data_box"
+  pivot: PIVOT_NW
+  parent: "input"
+  inherit_alpha: true
+  slice9 {
+    x: 2.0
+    y: 2.0
+    z: 2.0
+    w: 2.0
+  }
+}
+nodes {
+  position {
+    x: 6.0
+    y: -6.0
+  }
+  size {
+    x: 20.0
+    y: 16.0
+  }
+  type: TYPE_TEXT
+  font: "mono"
+  id: "input_data"
+  pivot: PIVOT_NW
+  parent: "input_data_box"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 6.0
+    y: -4.0
+  }
+  size {
+    x: 2.0
+    y: 20.0
+  }
+  type: TYPE_BOX
+  id: "input_cursor"
+  pivot: PIVOT_NW
+  parent: "input_data_box"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+nodes {
+  position {
+    y: -75.0
+  }
+  type: TYPE_TEMPLATE
+  id: "button"
+  parent: "templates"
+  inherit_alpha: true
+  template: "/components/widgets/button.gui"
+}
+nodes {
+  type: TYPE_BOX
+  id: "button/box"
+  parent: "button"
+  template_node_child: true
+}
+nodes {
+  type: TYPE_TEXT
+  text: "[button]"
+  id: "button/text"
+  parent: "button/box"
+  overridden_fields: 8
+  template_node_child: true
+}
+nodes {
+  position {
+    x: 640.0
+    y: 360.0
+  }
+  type: TYPE_BOX
+  id: "toast"
+  inherit_alpha: true
+  alpha: 0.0
+  size_mode: SIZE_MODE_AUTO
+  visible: false
+}
+nodes {
+  size {
+    x: 1230.0
+    y: 50.0
+  }
+  color {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  type: TYPE_BOX
+  id: "toast_box"
+  parent: "toast"
+  inherit_alpha: true
+  alpha: 0.5
+  size_mode: SIZE_MODE_AUTO
+}
+nodes {
+  size {
+    x: 1230.0
+    y: 32.0
+  }
+  type: TYPE_TEXT
+  text: "\320\247\321\202\320\276 \320\263\320\276\320\262\320\276\321\200\321\217\321\202 \320\262\320\260\321\204\320\273\320\270, \320\272\320\276\320\263\320\264\320\260 \320\270\321\205 \321\201\321\212\320\265\320\264\320\260\321\216\321\202?"
+  font: "default"
+  id: "toast_text"
+  parent: "toast"
+  inherit_alpha: true
+  font_size: 32.0
+}
+material: "/builtins/materials/gui.material"
+layouts {
+  name: "16:9"
+}
+adjust_reference: ADJUST_REFERENCE_PARENT
+max_nodes: 256
+max_dynamic_textures: 0

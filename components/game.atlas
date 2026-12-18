@@ -1,0 +1,16 @@
+images {
+  image: "/assets/game/images/peds/regular_body.png"
+}
+images {
+  image: "/assets/game/images/peds/player_body.png"
+}
+images {
+  image: "/assets/game/images/peds/player_kernel.png"
+}
+images {
+  image: "/assets/game/images/peds/regular_kernel.png"
+}
+images {
+  image: "/assets/editor/images/tile_cursor.png"
+}
+extrude_borders: 2
