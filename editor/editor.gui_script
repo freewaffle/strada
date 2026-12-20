@@ -14,6 +14,8 @@ local IMG_ERASER = hash "eraser"
 local COLOR_BLACK_TRANSP = vmath.vector4(0, 0, 0, 0)
 local COLOR_BLACK_NON_TRANSP = vmath.vector4(0, 0, 0, 1)
 
+local DEFAULT_WIDGET_POS = vmath.vector3()
+
 local DEGREE_SIGN = "°"
 
 local state = require "editor.state"
@@ -24,49 +26,61 @@ local strf = string.format
 local saved_tile = -1
 
 local nodes = {}
+local template_widgets = {}
 
 local function get_nodes()
 	local node = gui.get_node
+	local ipairs = ipairs
 
-	local list = {
-		"selected_tile_image",
-		"selected_tile_text",
-		"selected_tile_hint",
+	-- nodes
+	do
+		local list = {
+			"selected_tile_image",
+			"selected_tile_text",
+			"selected_tile_hint",
 
-		"toast",
-		"toast_text",
+			"toast",
+			"toast_text",
 
-		"template_window"
-	}
+			"template_window"
+		}
 
-	--- @diagnostic disable-next-line: redefined-local
-	local nodes = nodes
+		--- @diagnostic disable-next-line: redefined-local
+		local nodes = nodes
 
-	for _, item in ipairs(list) do
-		nodes[item] = node(item)
+		for _, name in ipairs(list) do
+			nodes[name] = node(name)
+		end
+	end
+
+	-- template_widgets
+	do
+		local list = {
+			{"text",   "widget_text"},
+			{"input",  "widget_input"},
+			{"button", "widget_button/box"}
+		}
+
+		local tw = template_widgets
+
+		for _, item in ipairs(list) do
+			tw[item[1]] = node(item[2])
+		end
 	end
 end
 
 local wm = {}
 
 wm.window = {}
+
 wm.text = {}
 
+wm.button = {}
+wm.button.colors = {}
+--- Built-in callbacks.
+wm.button.callbacks = {}
+
 wm.windows = {}
-
-local function update_global_window_counter()
-	state.opened_windows = #wm.windows
-end
-
-local function check_widget(widget)
-	local function check(v)
-		assert(v ~= nil)
-	end
-
-	check(widget.id)
-	check(widget.nodes)
-	check(widget.nodes.root)
-end
 
 --- @param id string
 function wm.window.new(id)
@@ -89,64 +103,60 @@ function wm.window.new(id)
 		return assert(tree[hash(id)])
 	end
 
+	local body = get "template_window"
+
 	local win = {
-		id = id,
-		
 		nodes = {
-			body = get "template_window",
+			body = body,
 			anchor = get "window_anchor",
 			head = get "window_head",
 			title = get "window_title",
 			contents = get "window_contents",
-			templates = get "templates"
-		},
-
-		templates = {
-			text = get "text",
-			button = get "button/box",
-			input = get "input",
 		},
 
 		widgets = {}
 	}
 
 	wm.windows[id] = win
-	update_global_window_counter()
-
-	return win
+	state.opened_windows = state.opened_windows + 1
 end
 
---- @param window table
-function wm.window.delete(window)
-	if type(window) ~= "table" then
-		error("expected table in `window` param", 2)
+--- @param wid string
+function wm.window.delete(wid)
+	if type(wid) ~= "string" then
+		error("window id must be a string", 2)
+	end
+	
+	local window = wm.windows[wid]
+	if not window then
+		error(strf("window %q undefined", wid), 2)
 	end
 
-	local body = assert(window.nodes.body, "unable to find `body` node")
-	local id = assert(window.id, "unable to resolve window id")
-
-	gui.delete_node(body)
-
-	window.nodes = nil
-
-	wm.windows[id] = nil
-	update_global_window_counter()
+	gui.delete_node(assert(window.nodes.body, "unable to find `body` node"))
+	
+	wm.windows[wid] = nil
+	state.opened_windows = state.opened_windows - 1
 end
 
---- @param window table
---- @param xsize number
---- @param ysize number
-function wm.window.set_size(window, xsize, ysize)
-	if type(window) ~= "table" then
-		error("expected table in `window` param", 2)
+--- @param wid string
+--- @param x number
+--- @param y number
+function wm.window.set_size(wid, x, y)
+	if type(wid) ~= "string" then
+		error("window id must be a string", 2)
 	end
 
-	if type(xsize) ~= "number" then
-		error("expected number in `xsize` param", 2)
+	local window = wm.windows[wid]
+	if not window then
+		error(strf("window %q undefined", wid), 2)
 	end
 
-	if type(ysize) ~= "number" then
-		error("expected number in `ysize` param", 2)
+	if type(x) ~= "number" then
+		error("expected number in `x` param", 2)
+	end
+
+	if type(y) ~= "number" then
+		error("expected number in `y` param", 2)
 	end
 
 	local body = assert(window.nodes.body, "unable to find `body` node")
@@ -155,70 +165,105 @@ function wm.window.set_size(window, xsize, ysize)
 
 	local set = gui.set
 
-	set(body, PROP_SIZE_X, xsize)
-	set(body, PROP_SIZE_Y, ysize)
+	set(body, PROP_SIZE_X, x)
+	set(body, PROP_SIZE_Y, y)
 
-	set(head, PROP_SIZE_X, xsize - 4)
+	set(head, PROP_SIZE_X, x - 4)
 	set(head, PROP_SIZE_Y, 37)
 
-	set(anchor, PROP_POS_X, (-xsize / 2) + 2)
-	set(anchor, PROP_POS_Y, ( ysize / 2) - 2)
+	set(anchor, PROP_POS_X, (-x / 2) + 2)
+	set(anchor, PROP_POS_Y, ( y / 2) - 2)
 end
 
---- @param window table
+--- @param wid string
 --- @param text string
-function wm.window.set_title(window, text)
-	if type(window) ~= "table" then
-		error("expected table in `window` param", 2)
+function wm.window.set_title(wid, text)
+	if type(wid) ~= "string" then
+		error("window id must be a string", 2)
+	end
+
+	local window = wm.windows[wid]
+	if not window then
+		error(strf("window %q undefined", wid), 2)
 	end
 
 	if type(text) ~= "string" then
 		error("expected string in `text` param", 2)
 	end
 
-	local title = window.nodes.title
-	if not title then
-		error("unable to set title: its node has been deleted", 2)
-	end
+	local title = assert(window.nodes.title, "unable to find `title` node")
 
-	if string.len(text) > 0 then
-		gui.set_text(title, text)
-	else
-		print(strf("window %q: deleting the title node since new title text is empty", window.id))
-		gui.delete_node(title)
-		window.nodes.title = nil
-	end
+	gui.set_text(title, text)
 end
 
---- @param window table
+--- @param wid string
+function wm.window.ready(wid)
+	if type(wid) ~= "string" then
+		error("window id must be a string", 2)
+	end
+
+	local window = wm.windows[wid]
+	if not window then
+		error(strf("window %q undefined", wid), 2)
+	end
+
+	local body = window.nodes.body
+
+	gui.set_enabled(body, true)
+end
+
+--- @param wid string
 --- @param id string
-local function delete_widget_fast(window, id)
-	gui.delete_node(window.widgets[id].node)
-	window.widgets[id] = nil
-end
-
---- @param window table
---- @param id string
-function wm.window.delete_widget(window, id)
-	if type(window) ~= "table" then
-		error("expected table in `window` param", 2)
+--- @param text string?
+function wm.text.new(wid, id, text)
+	if type(wid) ~= "string" then
+		error("window id must be a string", 2)
 	end
 
-	local widget = window.widgets[id]
-	if not widget then
-		error(strf("widget %q undefined", id), 2)
+	local window = wm.windows[wid]
+	if not window then
+		error(strf("window %q undefined", wid), 2)
 	end
 
-	delete_widget_fast(window, id)
+	if type(id) ~= "string" then
+		error("expected string in `id` param", 2)
+	end
+
+	if window.widgets[id] then
+		error(strf("widget with id %q is already defined", id), 2)
+	end
+
+	local ty = type(text)
+	if ty ~= "string" and ty ~= "nil" then
+		error("expected string or nil in `text` param", 2)
+	end
+
+	local node = gui.clone(template_widgets.text)
+	gui.set_parent(node, window.nodes.contents)
+	gui.set_position(node, DEFAULT_WIDGET_POS)
+
+	if text then
+		gui.set_text(node, text)
+	end
+
+	window.widgets[id] = {
+		kind = "text",
+		node = node
+	}
 end
 
---- @param window table
+--- @param wid string
 --- @param id string
 --- @param x number
 --- @param y number
-function wm.window.set_widget_pos(window, id, x, y)
-	if type(window) ~= "table" then
-		error("expected table in `window` param", 2)
+function wm.text.set_position(wid, id, x, y)
+	if type(wid) ~= "string" then
+		error("window id must be a string", 2)
+	end
+
+	local window = wm.windows[wid]
+	if not window then
+		error(strf("window %q undefined", wid), 2)
 	end
 
 	if type(id) ~= "string" then
@@ -236,79 +281,27 @@ function wm.window.set_widget_pos(window, id, x, y)
 	local widget = window.widgets[id]
 	if not widget then
 		error(strf("widget %q undefined", id), 2)
+	elseif widget.kind ~= "text" then
+		error(strf("widget %q is not a text", id), 2)
 	end
 
-	local root = assert(widget.nodes.root, "unable to find `body` node")
+	local node = widget.node
 
-	gui.set(root, PROP_POS_X, x)
-	gui.set(root, PROP_POS_Y, -y)
+	gui.set(node, PROP_POS_X, x)
+	gui.set(node, PROP_POS_Y, -y)
 end
 
---- @param window table
-function wm.window.ready(window)
-	if type(window) ~= "table" then
-		error("expected table in `window` param", 2)
-	end
-
-	local templates = window.nodes.templates
-	if not templates then
-		error("unable to find `templates` node", 2)
-	end
-
-	local body = window.nodes.body
-	if not body then
-		error("unable to find `body` node", 2)
-	end
-
-	gui.delete_node(templates)
-	gui.set_enabled(body, true)
-	
-	window.templates = nil
-end
-
---- @param window table
---- @param id string
---- @param text string?
-function wm.text.add(window, id, text)
-	if type(window) ~= "table" then
-		error("expected table in `window` param", 2)
-	end
-
-	if type(id) ~= "string" then
-		error("expected string in `id` param", 2)
-	end
-
-	if window.widgets[id] then
-		error(strf("widget with id %q is already defined", id), 2)
-	end
-
-	local ty = type(text)
-	if ty ~= "string" and ty ~= "nil" then
-		error("expected string or nil in `text` param", 2)
-	end
-
-	local node = gui.clone(window.templates.text)
-	gui.set_parent(node, window.nodes.contents)
-
-	if text then
-		gui.set_text(node, text)
-	end
-
-	window.widgets[id] = {
-		kind = "text",
-
-		nodes = {
-			root = node
-		}
-	}
-end
-
---- @param window table
+--- @param wid string
 --- @param id string
 --- @param text string
-function wm.text.set(window, id, text)
-	if type(window) ~= "table" then
-		error("expected table in `window` param", 2)
+function wm.text.set(wid, id, text)
+	if type(wid) ~= "string" then
+		error("window id must be a string", 2)
+	end
+
+	local window = wm.windows[wid]
+	if not window then
+		error(strf("window %q undefined", wid), 2)
 	end
 
 	if type(id) ~= "string" then
@@ -326,24 +319,272 @@ function wm.text.set(window, id, text)
 		error(strf("widget %q is not a text", id), 2)
 	end
 
-	gui.set_text(widget.nodes.root, text)
+	gui.set_text(widget.node, text)
+end
+
+--- @param wid string
+--- @param id string
+function wm.text.delete(wid, id)
+	if type(wid) ~= "string" then
+		error("window id must be a string", 2)
+	end
+
+	local window = wm.windows[wid]
+	if not window then
+		error(strf("window %q undefined", wid), 2)
+	end
+
+	if type(id) ~= "string" then
+		error("expected string in `id` param", 2)
+	end
+
+	local widget = window.widgets[id]
+	if not widget then
+		error(strf("widget %q undefined", id), 2)
+	elseif widget.kind ~= "text" then
+		error(strf("widget %q is not a text", id), 2)
+	end
+
+	gui.delete_node(widget.node)
+end
+
+wm.button.colors.box_default = vmath.vector4(0.5,  0.5,  0.5,  1.0)
+wm.button.colors.box_hovered = vmath.vector4(0.75, 0.75, 0.75, 1.0)
+
+--- @param wid string
+--- @param id string
+--- @param hovered boolean
+function wm.button.callbacks.on_hover(wid, id, hovered)
+	local window = wm.windows[wid]
+	if not window then
+		error(strf("window %q undefined", wid), 2)
+	end
+
+	local widget = window.widgets[id]
+	if not widget then
+		error(strf("widget %q undefined", id), 2)
+	elseif widget.kind ~= "button" then
+		error(strf("widget %q is not a button", id), 2)
+	end
+
+	local color_name = hovered and "box_hovered" or "box_default"
+	gui.set_color(widget.nodes.box, wm.button.colors[color_name])
+end
+
+--- @param wid string
+--- @param id string
+--- @param text string?
+function wm.button.new(wid, id, text)
+	if type(wid) ~= "string" then
+		error("window id must be a string", 2)
+	end
+
+	local window = wm.windows[wid]
+	if not window then
+		error(strf("window %q undefined", wid), 2)
+	end
+
+	if type(id) ~= "string" then
+		error("expected string in `id` param", 2)
+	end
+
+	if window.widgets[id] then
+		error(strf("widget with id %q is already defined", id), 2)
+	end
+
+	local ty = type(text)
+	if ty ~= "string" and ty ~= "nil" then
+		error("expected string or nil in `text` param", 2)
+	end
+
+	local tree = gui.clone_tree(template_widgets.button)
+
+	--- @diagnostic disable-next-line: redefined-local
+	local function node(id)
+		return assert(tree[hash(id)], "node not found!")
+	end
+
+	--- @diagnostic disable-next-line: redefined-local
+	local nodes = {
+		box = node "widget_button/box",
+		text = node "widget_button/text"
+	}
+
+	gui.set_parent(nodes.box, window.nodes.contents)
+	gui.set_position(nodes.box, DEFAULT_WIDGET_POS)
+	gui.set_color(nodes.box, wm.button.colors.box_default)
+
+	if text then
+		gui.set_text(nodes.text, text)
+	end
+
+	window.widgets[id] = {
+		kind = "button",
+		nodes = nodes,
+		
+		callbacks = {
+			on_hover = wm.button.callbacks.on_hover,
+			on_click = nil
+		}
+	}
+end
+
+--- @param wid string
+--- @param id string
+--- @param x number
+--- @param y number
+function wm.button.set_size(wid, id, x, y)
+	if type(wid) ~= "string" then
+		error("window id must be a string", 2)
+	end
+
+	local window = wm.windows[wid]
+	if not window then
+		error(strf("window %q undefined", wid), 2)
+	end
+
+	if type(id) ~= "string" then
+		error("expected string in `id` param", 2)
+	end
+
+	if type(x) ~= "number" then
+		error("expected number in `x` param", 2)
+	end
+
+	if type(y) ~= "number" then
+		error("expected number in `y` param", 2)
+	end
+
+	local widget = window.widgets[id]
+	if not widget then
+		error(strf("widget %q undefined", id), 2)
+	elseif widget.kind ~= "button" then
+		error(strf("widget %q is not a button", id), 2)
+	end
+
+	local box  = widget.nodes.box
+	local text = widget.nodes.text
+
+	local set = gui.set
+
+	set(box, PROP_SIZE_X, x)
+	set(box, PROP_SIZE_Y, y)
+
+	set(text, PROP_POS_X, x / 2)
+	set(text, PROP_POS_Y, -y / 2)
+end
+
+--- @param wid string
+--- @param id string
+--- @param text string
+function wm.button.set_text(wid, id, text)
+	if type(wid) ~= "string" then
+		error("window id must be a string", 2)
+	end
+
+	local window = wm.windows[wid]
+	if not window then
+		error(strf("window %q undefined", wid), 2)
+	end
+
+	if type(id) ~= "string" then
+		error("expected string in `id` param", 2)
+	end
+
+	if type(text) ~= "string" then
+		error("expected string in `text` param", 2)
+	end
+
+	local widget = window.widgets[id]
+	if not widget then
+		error(strf("widget %q undefined", id), 2)
+	elseif widget.kind ~= "button" then
+		error(strf("widget %q is not a button", id), 2)
+	end
+
+	gui.set_text(widget.nodes.text, text)
+end
+
+--- @param wid string
+--- @param id string
+--- @param callback_id string
+--- @param callback function
+function wm.button.set_callback(wid, id, callback_id, callback)
+	if type(wid) ~= "string" then
+		error("window id must be a string", 2)
+	end
+
+	local window = wm.windows[wid]
+	if not window then
+		error(strf("window %q undefined", wid), 2)
+	end
+
+	if type(id) ~= "string" then
+		error("expected string in `id` param", 2)
+	end
+
+	if type(callback_id) ~= "string" then
+		error("expected string in `callback_id` param", 2)
+	end
+
+	if type(callback) ~= "function" then
+		error("expected function in `callback` param", 2)
+	end
+
+	local widget = window.widgets[id]
+	if not widget then
+		error(strf("widget %q undefined", id), 2)
+	elseif widget.kind ~= "button" then
+		error(strf("widget %q is not a button", id), 2)
+	end
+
+	print(strf("wm.button: set callback %q", callback_id))
+	widget.callbacks[callback_id] = callback
 end
 
 function init()
 	get_nodes()
 
-	local win = wm.window.new("win3")
-	wm.window.set_size(win, 500, 250)
-	wm.window.set_title(win, "Сообщение от freewaffle")
+	msg.post("#", "acquire_input_focus")
+	print("editor: acquired input focus")
 
-	wm.text.add(win, "hello_world", "привет русланмеф!!!!")
+	wm.window.new("win")
+	wm.window.set_size("win", 500, 250)
+	wm.window.set_title("win", "крутое окошко")
 
-	wm.window.ready(win)
+	wm.button.new("win", "button", "нажми!")
+	wm.button.set_callback("win", "button", "on_click", function ()
+		print("click!")
+	end)
 
-	--wm.window.delete(win)
+	wm.window.ready("win")
+
+	--wm.window.delete("win")
 end
 
 on_reload = get_nodes
+
+function on_input(self, action_id, action)
+	local window = wm.windows[state.opened_windows]
+
+	local mouse_movement = not action_id
+	local pressed = action.pressed
+	
+	if not window then
+		for id, widget in pairs(window.widgets) do
+			local kind = widget.kind
+
+			if kind == "button" then
+				if mouse_movement then
+					local on_hover = widget.callbacks.on_hover
+					if on_hover then
+						on_hover()
+					end
+				end
+			end
+		end
+	end
+end
 
 function on_message(self, message_id, message)
 	local have_message = message ~= nil

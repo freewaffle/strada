@@ -17,15 +17,18 @@ Taken from [Tarantool wiki page](https://github.com/tarantool/tarantool/wiki/Lua
 
 ## Introduction
 
-The following document describes the LuaJIT 2.0 bytecode instructions. See `src/lj_bc.h` in the LuaJIT source code for details. The bytecode can be listed with `luajit -bl`, see the [-b option](http://luajit.org/running.html#opt_b).
+The following document describes the LuaJIT 2.0 bytecode instructions. See `src/lj_bc.h` in the LuaJIT source code for details.
+The bytecode can be listed with `luajit -bl`, see the [-b option](http://luajit.org/running.html#opt_b).
 
-A single bytecode instruction is 32-bit wide and has an 8-bit opcode field and several operand fields of 8 or 16 bit. Instructions come in one of two formats:
+A single bytecode instruction is 32-bit wide and has an 8-bit opcode field and several operand fields of 8 or 16 bit.
+Instructions come in one of two formats:
 
 | **B** | **C** | **A** | **OP** |
 |-------|-------|-------|--------|
 | **D** | -     | **A** | **OP** |
 
-The figure shows the least-significant bit on the right. In-memory instructions are always stored in host byte order. E.g. 0xbbccaa1e is the instruction with opcode 0x1e (`ADDVV`), with operands A = 0xaa, B = 0xbb and C = 0xcc.
+The figure shows the least-significant bit on the right. In-memory instructions are always stored in host byte order. E.g.
+0xbbccaa1e is the instruction with opcode 0x1e (`ADDVV`), with operands A = 0xaa, B = 0xbb and C = 0xcc.
 
 The suffix(es) of the instruction name distinguish variants of the same basic instruction:
 
@@ -56,7 +59,9 @@ Here are the possible operand types:
 
 ## Comparison ops
 
-All comparison and test ops are immediately followed by a `JMP` instruction, which holds the target of the conditional jump. All comparisons and tests jump to the target if the comparison or test is true. Otherwise, they fall through to the instruction *after* the `JMP`.
+All comparison and test ops are immediately followed by a `JMP` instruction, which holds the target of the conditional jump.
+All comparisons and tests jump to the target if the comparison or test is true. Otherwise, they fall through to the instruction
+*after* the `JMP`.
 
 | OP    | A   | D   | Description        |
 |-------|-----|-----|--------------------|
@@ -74,6 +79,7 @@ All comparison and test ops are immediately followed by a `JMP` instruction, whi
 | ISNEP | var | pri | Jump if $A \neq D$ |
 
 *Q*: Why do we need four different ordered comparisons? Wouldn't `<` and `>=` suffice with appropriately swapped operands?
+
 *A*: No, because for floating-point comparisons `(x < y)` is *not* the same as `not (x >= y)` in the presence of NaNs.
 
 The LuaJIT parser preserves the ordered comparison semantics of the source code as follows:
@@ -93,7 +99,9 @@ The LuaJIT parser preserves the ordered comparison semantics of the source code 
 
 ## Unary Test and Copy ops
 
-These instructions test whether a variable evaluates to true or false in a boolean context. In Lua only `nil` and `false` are considered false, all other values are true. These instructions are generated for simple truthness tests like `if x then` or when evaluating the `and` and `or` operators.
+These instructions test whether a variable evaluates to true or false in a boolean context. In Lua only `nil` and `false` are
+considered false, all other values are true. These instructions are generated for simple truthness tests like `if x then` or
+when evaluating the `and` and `or` operators.
 
 | OP   | A   | D   | Description                          |
 |------|-----|-----|--------------------------------------|
@@ -103,7 +111,10 @@ These instructions test whether a variable evaluates to true or false in a boole
 | ISF  | -   | var | Jump if D is false                   |
 
 *Q*: What do we need the test and copy ops for?
-*A*: In Lua the `and` and `or` operators return the original value of one of their operands. It's generally only known whether the result is unused after parsing the full expression. In this case the test and copy ops can easily be turned into test ops in the previously emitted bytecode.
+
+*A*: In Lua the `and` and `or` operators return the original value of one of their operands. It's generally only known whether
+the result is unused after parsing the full expression. In this case the test and copy ops can easily be turned into test ops
+in the previously emitted bytecode.
 
 ## Unary ops
 
@@ -164,7 +175,10 @@ These instructions test whether a variable evaluates to true or false in a boole
 | FNEW  | dst   | func | Create new closure from prototype D and store it in A     |
 
 *Q*: Why does `UCLO` have a jump target?
-*A*: `UCLO` is usually the last instruction in a block and is often followed by `JMP`. Merging the jump into `UCLO` speeds up execution and simplifies some bytecode fixup steps (see `fs_fixup_ret()` in `src/lj_parse.c`). A non-branching `UCLO` simply jumps to the next instruction.
+
+*A*: `UCLO` is usually the last instruction in a block and is often followed by `JMP`. Merging the jump into `UCLO`
+speeds up execution and simplifies some bytecode fixup steps (see `fs_fixup_ret()` in `src/lj_parse.c`). A non-branching
+`UCLO` simply jumps to the next instruction.
 
 ## Table ops
 
@@ -183,20 +197,31 @@ These instructions test whether a variable evaluates to true or false in a boole
 | TSETM | base | -   | num\* | (A-1)[D], (A-1)[D+1], \... = A, A+1, \...    |
 
 *Notes*:
-- The 16-bit literal D operand of `TNEW` is split up into two fields: the lowest 11 bits give the array size (allocates slots 0..asize-1, or none if zero). The upper 5 bits give the hash size as a power of two (allocates 2^hsize hash slots, or none if zero).
-- `GGET` and `GSET` are named 'global' get and set, but actually index the current function environment [`getfenv`](https://www.lua.org/manual/5.1/manual.html#pdf-getfenv) (which is usually the same as `_G`).
+- The 16-bit literal D operand of `TNEW` is split up into two fields: the lowest 11 bits give the array size
+(allocates slots 0..asize-1, or none if zero). The upper 5 bits give the hash size as a power of two (allocates 2^hsize hash slots, or none if zero).
+- `GGET` and `GSET` are named 'global' get and set, but actually index the current function environment
+[`getfenv`](https://www.lua.org/manual/5.1/manual.html#pdf-getfenv) (which is usually the same as `_G`).
 - `TGETB` and `TSETB` interpret the 8-bit literal C operand as an unsigned integer index (0..255) into table B.
-- Operand D of `TSETM` points to a biased floating-point number in the constant table. Only the lowest 32 bits from the mantissa are used as a starting table index. MULTRES from the previous bytecode gives the number of table slots to fill.
+- Operand D of `TSETM` points to a biased floating-point number in the constant table. Only the lowest 32 bits
+from the mantissa are used as a starting table index. MULTRES from the previous bytecode gives the number of table slots to fill.
 
 ## Calls and Vararg Handling
 
-All call instructions expect a special setup: the function (or object) to be called is in slot A, followed by the arguments in consecutive slots. Operand C is one plus the number of fixed arguments. Operand B is one plus the number of return values, or zero for calls, that return all results (and set MULTRES accordingly).
+All call instructions expect a special setup: the function (or object) to be called is in slot A, followed by the
+arguments in consecutive slots. Operand C is one plus the number of fixed arguments. Operand B is one plus the number of
+return values, or zero for calls, that return all results (and set MULTRES accordingly).
 
-Operand C for calls with multiple arguments (`CALLM` or `CALLMT`) is set to the number of fixed arguments. MULTRES is added to that to get the actual number of arguments to pass.
+Operand C for calls with multiple arguments (`CALLM` or `CALLMT`) is set to the number of fixed arguments. MULTRES
+is added to that to get the actual number of arguments to pass.
 
-For consistency, the specialized call instructions `ITERC`, `ITERN` and the vararg instruction `VARG` share the same operand format. Operand C of `ITERC` and `ITERN` is always 3 = 1+2, i.e., two arguments are passed to the iterator function. Operand C of `VARG` is repurposed to hold the number of fixed arguments of the enclosing function. This speeds up access to the variable argument part of the vararg pseudo-frame below.
+For consistency, the specialized call instructions `ITERC`, `ITERN` and the vararg instruction `VARG` share the same
+operand format. Operand C of `ITERC` and `ITERN` is always 3 = 1+2, i.e., two arguments are passed to the iterator function.
+Operand C of `VARG` is repurposed to hold the number of fixed arguments of the enclosing function. This speeds up access to
+the variable argument part of the vararg pseudo-frame below.
 
-MULTRES is an internal variable that keeps track of the number of results returned by the previous call or by `VARG` instructions with multiple results. It's used by calls (`CALLM` or `CALLMT`) or returns (`RETM`) with multiple arguments and by a table initializer (`TSETM`).
+MULTRES is an internal variable that keeps track of the number of results returned by the previous call or by `VARG`
+instructions with multiple results. It's used by calls (`CALLM` or `CALLMT`) or returns (`RETM`) with multiple arguments
+and by a table initializer (`TSETM`).
 
 | OP     | A    | B   | C/D  | Description                                                              |
 |--------|------|-----|------|--------------------------------------------------------------------------|
@@ -209,15 +234,19 @@ MULTRES is an internal variable that keeps track of the number of results return
 | VARG   | base | lit | lit  | Vararg: A, \..., A+B-2 = \...                                            |
 | ISNEXT | base | -   | jump | Verify ITERN specialization and jump                                     |
 
-*Note*: The Lua parser heuristically determines whether `pairs()` or `next()` might be used in a loop. In this case, the `JMP` and the iterator call `ITERC` are replaced with the specialized versions `ISNEXT` and `ITERN`.
+*Note*: The Lua parser heuristically determines whether `pairs()` or `next()` might be used in a loop. In this case,
+the `JMP` and the iterator call `ITERC` are replaced with the specialized versions `ISNEXT` and `ITERN`.
 
-`ISNEXT` verifies at runtime that the iterator is actually the `next()` function, that the argument is a table, and that the control variable is `nil`. Then it sets the lowest 32 bits of the slot for the control variable to zero and jumps to the iterator call, which uses this number to efficiently step through the keys of the table.
+`ISNEXT` verifies at runtime that the iterator is actually the `next()` function, that the argument is a table, and
+that the control variable is `nil`. Then it sets the lowest 32 bits of the slot for the control variable to zero and
+jumps to the iterator call, which uses this number to efficiently step through the keys of the table.
 
 If any of the assumptions turn out to be wrong, the bytecode is despecialized at runtime back to `JMP` and `ITERC`.
 
 ## Returns
 
-All return instructions copy the results starting at slot A down to the slots starting at one below the base slot (the slot holding the frame link and the currently executing function).
+All return instructions copy the results starting at slot A down to the slots starting at one below the base slot
+(the slot holding the frame link and the currently executing function).
 
 The `RET0` and `RET1` instructions are just specialized versions of `RET`. Operand D is one plus the number of results to return.
 
@@ -260,21 +289,30 @@ The `break` and `goto` statements are translated into unconditional `JMP` or `UC
 | JLOOP  | rbase | lit  | Generic loop, JIT-compiled             |
 | JMP    | rbase | jump | Jump                                   |
 
-Operand A holds the first unused slot for the `JMP` instruction, the base slot for the loop control variables of the `*FOR*` instructions (`idx`, `stop`, `step`, `ext idx`) or the base of the returned results from the iterator for the `*ITERL` instructions (stored below are `func`, `state` and `ctl`).
+Operand A holds the first unused slot for the `JMP` instruction, the base slot for the loop control variables of the
+`*FOR*` instructions (`idx`, `stop`, `step`, `ext idx`) or the base of the returned results from the iterator for the
+`*ITERL` instructions (stored below are `func`, `state` and `ctl`).
 
-The `JFORL`, `JITERL` and `JLOOP` instructions store the trace number in operand D (`JFORI` retrieves it from the corresponding `JFORL`). Otherwise, operand D points to the first instruction after the loop.
+The `JFORL`, `JITERL` and `JLOOP` instructions store the trace number in operand D (`JFORI` retrieves it from the
+corresponding `JFORL`). Otherwise, operand D points to the first instruction after the loop.
 
 The `FORL`, `ITERL` and `LOOP` instructions do hotspot detection. Trace recording is triggered if the loop is executed often enough.
 
-The `IFORL`, `IITERL` and `ILOOP` instructions are used by the JIT-compiler to blacklist loops that cannot be compiled. They don't do hotspot detection and force execution in the interpreter.
+The `IFORL`, `IITERL` and `ILOOP` instructions are used by the JIT-compiler to blacklist loops that cannot be compiled.
+They don't do hotspot detection and force execution in the interpreter.
 
 The `JFORI`, `JFORL`, `JITERL` and `JLOOP` instructions enter a JIT-compiled trace if the loop-entry condition is true.
 
-The `*FORL` instructions do `idx = idx + step` first. All `*FOR*` instructions check that `idx <= stop` (if `step >= 0`) or `idx >= stop` (if `step < 0`). If true, `idx` is copied to the `ext idx` slot (visible loop variable in the loop body). Then the loop body or the JIT-compiled trace is entered. Otherwise, the loop is left by continuing with the next instruction after the `*FORL`.
+The `*FORL` instructions do `idx = idx + step` first. All `*FOR*` instructions check that `idx <= stop` (if `step >= 0`)
+or `idx >= stop` (if `step < 0`). If true, `idx` is copied to the `ext idx` slot (visible loop variable in the loop body).
+Then the loop body or the JIT-compiled trace is entered. Otherwise, the loop is left by continuing with the next instruction after the `*FORL`.
 
-The `*ITERL` instructions check that the first result returned by the iterator in slot A is non-`nil`. If true, this value is copied to slot A-1 and the loop body or the JIT-compiled trace is entered.
+The `*ITERL` instructions check that the first result returned by the iterator in slot A is non-`nil`. If true, this value
+is copied to slot A-1 and the loop body or the JIT-compiled trace is entered.
 
-The `*LOOP` instructions are actually no-ops (except for hotspot detection) and don't branch. Operands A and D are only used by the JIT-compiler to speed up data-flow and control-flow analysis. The bytecode instruction itself is needed so the JIT-compiler can patch it to enter the JIT-compiled trace for the loop.
+The `*LOOP` instructions are actually no-ops (except for hotspot detection) and don't branch. Operands A and D are only used
+by the JIT-compiler to speed up data-flow and control-flow analysis. The bytecode instruction itself is needed so the JIT-compiler
+can patch it to enter the JIT-compiled trace for the loop.
 
 ## Function headers
 
@@ -292,14 +330,20 @@ The `*LOOP` instructions are actually no-ops (except for hotspot detection) and 
 
 Operand A holds the frame size of the function. Operand D holds the trace-number for `JFUNCF` and `JFUNCV`.
 
-For Lua functions, omitted fixed arguments are set to `nil` and excess arguments are ignored. Vararg function setup involves creating a special vararg frame that holds the arguments beyond the fixed arguments. The fixed arguments are copied up to a regular Lua function frame and their slots in the vararg frame are set to `nil`.
+For Lua functions, omitted fixed arguments are set to `nil` and excess arguments are ignored. Vararg function setup involves
+creating a special vararg frame that holds the arguments beyond the fixed arguments. The fixed arguments are copied up to a
+regular Lua function frame and their slots in the vararg frame are set to `nil`.
 
-The `FUNCF` and `FUNCV` instructions set up the frame for a fixed-arg or vararg Lua function and do hotspot detection. Trace recording is triggered if the function is executed often enough.
+The `FUNCF` and `FUNCV` instructions set up the frame for a fixed-arg or vararg Lua function and do hotspot detection. Trace
+recording is triggered if the function is executed often enough.
 
-The `IFUNCF` and `IFUNCV` instructions are used by the JIT-compiler to blacklist functions that cannot be compiled. They don't do hotspot detection and force execution in the interpreter.
+The `IFUNCF` and `IFUNCV` instructions are used by the JIT-compiler to blacklist functions that cannot be compiled. They don't
+do hotspot detection and force execution in the interpreter.
 
 The `JFUNCF` and `JFUNCV` instructions enter a JIT-compiled trace after the initial setup.
 
-The `FUNCC` and `FUNCCW` instructions are pseudo-headers pointed to by the `pc` field of C closures. They are never emitted and are only used for dispatching to the setup code for C function calls.
+The `FUNCC` and `FUNCCW` instructions are pseudo-headers pointed to by the `pc` field of C closures. They are never emitted and
+are only used for dispatching to the setup code for C function calls.
 
-All higher-numbered bytecode instructions are used as pseudo-headers for fast functions. They are never emitted and are only used for dispatching to the machine code for the corresponding fast functions.
+All higher-numbered bytecode instructions are used as pseudo-headers for fast functions. They are never emitted and are only used
+for dispatching to the machine code for the corresponding fast functions.

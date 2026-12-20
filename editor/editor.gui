@@ -241,15 +241,15 @@ nodes {
     y: 360.0
   }
   type: TYPE_BOX
-  id: "windows"
+  id: "window_system"
   inherit_alpha: true
   size_mode: SIZE_MODE_AUTO
   visible: false
 }
 nodes {
   type: TYPE_BOX
-  id: "dynamic_windows"
-  parent: "windows"
+  id: "windows"
+  parent: "window_system"
   inherit_alpha: true
   size_mode: SIZE_MODE_AUTO
   visible: false
@@ -267,7 +267,7 @@ nodes {
   type: TYPE_BOX
   texture: "gui/panel"
   id: "template_window"
-  parent: "dynamic_windows"
+  parent: "windows"
   inherit_alpha: true
   slice9 {
     x: 2.0
@@ -344,8 +344,8 @@ nodes {
 }
 nodes {
   type: TYPE_BOX
-  id: "templates"
-  parent: "window_contents"
+  id: "template_widgets"
+  parent: "window_system"
   inherit_alpha: true
   size_mode: SIZE_MODE_AUTO
   enabled: false
@@ -358,9 +358,9 @@ nodes {
   }
   type: TYPE_TEXT
   font: "default"
-  id: "text"
+  id: "widget_text"
   pivot: PIVOT_NW
-  parent: "templates"
+  parent: "template_widgets"
   inherit_alpha: true
   font_size: 32.0
 }
@@ -373,9 +373,9 @@ nodes {
     y: 28.0
   }
   type: TYPE_BOX
-  id: "input"
+  id: "widget_input"
   pivot: PIVOT_NW
-  parent: "templates"
+  parent: "template_widgets"
   inherit_alpha: true
   size_mode: SIZE_MODE_AUTO
   visible: false
@@ -393,7 +393,7 @@ nodes {
   type: TYPE_BOX
   texture: "gui/string_input"
   id: "input_icon"
-  parent: "input"
+  parent: "widget_input"
   inherit_alpha: true
   size_mode: SIZE_MODE_AUTO
 }
@@ -414,7 +414,7 @@ nodes {
   texture: "gui/panel"
   id: "input_data_box"
   pivot: PIVOT_NW
-  parent: "input"
+  parent: "widget_input"
   inherit_alpha: true
   slice9 {
     x: 2.0
@@ -460,23 +460,21 @@ nodes {
     y: -75.0
   }
   type: TYPE_TEMPLATE
-  id: "button"
-  parent: "templates"
+  id: "widget_button"
+  parent: "template_widgets"
   inherit_alpha: true
   template: "/components/widgets/button.gui"
 }
 nodes {
   type: TYPE_BOX
-  id: "button/box"
-  parent: "button"
+  id: "widget_button/box"
+  parent: "widget_button"
   template_node_child: true
 }
 nodes {
   type: TYPE_TEXT
-  text: "[button]"
-  id: "button/text"
-  parent: "button/box"
-  overridden_fields: 8
+  id: "widget_button/text"
+  parent: "widget_button/box"
   template_node_child: true
 }
 nodes {

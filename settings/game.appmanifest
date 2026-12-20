@@ -1,80 +1,80 @@
 platforms:
   arm64-ios:
     context:
-      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, liveupdate, datastore, image, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold]
-      excludeSymbols: [ScriptModelExt, ScriptRecord, ScriptImageExt, ScriptBullet3DExt]
+      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, liveupdate, datastore, image, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold, decoder_wav]
+      excludeSymbols: [ScriptModelExt, ScriptRecord, ScriptImageExt, ScriptBullet3DExt, AudioDecoderWav, ResourceTypeWav]
       libs: [gamesys_rig_null, gamesys_model_null, rig_null, liveupdate_null, datastore_null, image_null, font_skribidi, harfbuzz, sheenbidi, unibreak, skribidi, font_richtext_null, physics_2d, box2d, script_box2d]
   arm64_sim-ios:
     context:
-      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, liveupdate, datastore, image, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold]
-      excludeSymbols: [ScriptModelExt, ScriptRecord, ScriptImageExt, ScriptBullet3DExt]
+      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, liveupdate, datastore, image, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold, decoder_wav]
+      excludeSymbols: [ScriptModelExt, ScriptRecord, ScriptImageExt, ScriptBullet3DExt, AudioDecoderWav, ResourceTypeWav]
       libs: [gamesys_rig_null, gamesys_model_null, rig_null, liveupdate_null, datastore_null, image_null, font_skribidi, harfbuzz, sheenbidi, unibreak, skribidi, font_richtext_null, physics_2d, box2d, script_box2d]
   armv7-android:
     context:
-      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, liveupdate, datastore, image, graphics_opengles, platform, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold]
-      excludeSymbols: [ScriptModelExt, ScriptRecord, ScriptImageExt, GraphicsAdapterOpenGLES, ScriptBullet3DExt]
+      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, liveupdate, datastore, image, graphics_opengles, platform, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold, decoder_wav]
+      excludeSymbols: [ScriptModelExt, ScriptRecord, ScriptImageExt, GraphicsAdapterOpenGLES, ScriptBullet3DExt, AudioDecoderWav, ResourceTypeWav]
       symbols: [GraphicsAdapterVulkan]
       libs: [gamesys_rig_null, gamesys_model_null, rig_null, liveupdate_null, datastore_null, image_null, graphics_vulkan, platform_vulkan, font_skribidi, harfbuzz, sheenbidi, unibreak, skribidi, font_richtext_null, physics_2d, box2d, script_box2d]
       dynamicLibs: []
       excludeDynamicLibs: [vulkan, EGL, GLESv1_CM, GLESv2]
   arm64-android:
     context:
-      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, liveupdate, datastore, image, graphics_opengles, platform, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold]
-      excludeSymbols: [ScriptModelExt, ScriptRecord, ScriptImageExt, GraphicsAdapterOpenGLES, ScriptBullet3DExt]
+      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, liveupdate, datastore, image, graphics_opengles, platform, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold, decoder_wav]
+      excludeSymbols: [ScriptModelExt, ScriptRecord, ScriptImageExt, GraphicsAdapterOpenGLES, ScriptBullet3DExt, AudioDecoderWav, ResourceTypeWav]
       symbols: [GraphicsAdapterVulkan]
       libs: [gamesys_rig_null, gamesys_model_null, rig_null, liveupdate_null, datastore_null, image_null, graphics_vulkan, platform_vulkan, font_skribidi, harfbuzz, sheenbidi, unibreak, skribidi, font_richtext_null, physics_2d, box2d, script_box2d]
       dynamicLibs: []
       excludeDynamicLibs: [vulkan, EGL, GLESv1_CM, GLESv2]
   x86_64-android:
     context:
-      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, liveupdate, datastore, image, graphics_opengles, platform, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold]
-      excludeSymbols: [ScriptModelExt, ScriptRecord, ScriptImageExt, GraphicsAdapterOpenGLES, ScriptBullet3DExt]
+      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, liveupdate, datastore, image, graphics_opengles, platform, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold, decoder_wav]
+      excludeSymbols: [ScriptModelExt, ScriptRecord, ScriptImageExt, GraphicsAdapterOpenGLES, ScriptBullet3DExt, AudioDecoderWav, ResourceTypeWav]
       symbols: [GraphicsAdapterVulkan]
       libs: [gamesys_rig_null, gamesys_model_null, rig_null, liveupdate_null, datastore_null, image_null, graphics_vulkan, platform_vulkan, font_skribidi, harfbuzz, sheenbidi, unibreak, skribidi, font_richtext_null, physics_2d, box2d, script_box2d]
       dynamicLibs: []
       excludeDynamicLibs: [vulkan, EGL, GLESv1_CM, GLESv2]
   arm64-osx:
     context:
-      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, record_service, liveupdate, datastore, image, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold]
-      excludeSymbols: [ScriptModelExt, ScriptRecord, EngineRecord, ScriptImageExt, ScriptBullet3DExt]
+      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, record_service, liveupdate, datastore, image, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold, decoder_wav]
+      excludeSymbols: [ScriptModelExt, ScriptRecord, EngineRecord, ScriptImageExt, ScriptBullet3DExt, AudioDecoderWav, ResourceTypeWav]
       libs: [gamesys_rig_null, gamesys_model_null, rig_null, liveupdate_null, datastore_null, image_null, font_skribidi, harfbuzz, sheenbidi, unibreak, skribidi, font_richtext_null, physics_2d, box2d, script_box2d]
   x86_64-osx:
     context:
-      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, record_service, liveupdate, datastore, image, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold]
-      excludeSymbols: [ScriptModelExt, ScriptRecord, EngineRecord, ScriptImageExt, ScriptBullet3DExt]
+      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, record_service, liveupdate, datastore, image, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold, decoder_wav]
+      excludeSymbols: [ScriptModelExt, ScriptRecord, EngineRecord, ScriptImageExt, ScriptBullet3DExt, AudioDecoderWav, ResourceTypeWav]
       libs: [gamesys_rig_null, gamesys_model_null, rig_null, liveupdate_null, datastore_null, image_null, font_skribidi, harfbuzz, sheenbidi, unibreak, skribidi, font_richtext_null, physics_2d, box2d, script_box2d]
   x86_64-linux:
     context:
-      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, record_service, openh264, liveupdate, datastore, image, graphics, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold]
-      excludeSymbols: [ScriptModelExt, ScriptRecord, EngineRecord, ScriptImageExt, GraphicsAdapterOpenGL, ScriptBullet3DExt]
+      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, record_service, openh264, liveupdate, datastore, image, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold, graphics, decoder_wav]
+      excludeSymbols: [ScriptModelExt, ScriptRecord, EngineRecord, ScriptImageExt, ScriptBullet3DExt, GraphicsAdapterOpenGL, AudioDecoderWav, ResourceTypeWav]
       symbols: []
       libs: [gamesys_rig_null, gamesys_model_null, rig_null, liveupdate_null, datastore_null, image_null, font_skribidi, harfbuzz, sheenbidi, unibreak, skribidi, font_richtext_null, physics_2d, box2d, script_box2d]
       dynamicLibs: []
       excludeDynamicLibs: [GL, GLU]
   arm64-linux:
     context:
-      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, record_service, openh264, liveupdate, datastore, image, graphics_opengles, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold]
-      excludeSymbols: [ScriptModelExt, ScriptRecord, EngineRecord, ScriptImageExt, GraphicsAdapterOpenGLES, ScriptBullet3DExt]
+      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, record_service, openh264, liveupdate, datastore, image, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold, graphics_opengles, decoder_wav]
+      excludeSymbols: [ScriptModelExt, ScriptRecord, EngineRecord, ScriptImageExt, ScriptBullet3DExt, GraphicsAdapterOpenGLES, AudioDecoderWav, ResourceTypeWav]
       symbols: []
       libs: [gamesys_rig_null, gamesys_model_null, rig_null, liveupdate_null, datastore_null, image_null, font_skribidi, harfbuzz, sheenbidi, unibreak, skribidi, font_richtext_null, physics_2d, box2d, script_box2d]
       dynamicLibs: []
       excludeDynamicLibs: [EGL, GLESv1_CM, GLESv2]
   x86_64-win32:
     context:
-      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, record_service, liveupdate, datastore, image, font, font_richtext, physics, libLinearMath, libBulletDynamics, libBulletCollision, script_bullet3d, libbox2d_defold, script_box2d_defold]
-      excludeSymbols: [ScriptModelExt, ScriptRecord, EngineRecord, ScriptImageExt, ScriptBullet3DExt]
+      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, record_service, liveupdate, datastore, image, font, font_richtext, physics, libLinearMath, libBulletDynamics, libBulletCollision, script_bullet3d, libbox2d_defold, script_box2d_defold, decoder_wav]
+      excludeSymbols: [ScriptModelExt, ScriptRecord, EngineRecord, ScriptImageExt, ScriptBullet3DExt, AudioDecoderWav, ResourceTypeWav]
       libs: [gamesys_rig_null, gamesys_model_null, rig_null, liveupdate_null, datastore_null, image_null, font_skribidi, libharfbuzz, libsheenbidi, libunibreak, libskribidi, font_richtext_null, physics_2d, libbox2d, script_box2d]
   wasm-web:
     context:
-      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, liveupdate, datastore, image, graphics, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold]
-      excludeSymbols: [ScriptModelExt, ScriptRecord, ScriptImageExt, GraphicsAdapterOpenGL, ScriptBullet3DExt]
+      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, liveupdate, datastore, image, graphics, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold, decoder_wav]
+      excludeSymbols: [ScriptModelExt, ScriptRecord, ScriptImageExt, GraphicsAdapterOpenGL, ScriptBullet3DExt, AudioDecoderWav, ResourceTypeWav]
       symbols: [GraphicsAdapterWebGPU]
       libs: [gamesys_rig_null, gamesys_model_null, rig_null, liveupdate_null, datastore_null, image_null, graphics_webgpu, font_skribidi, harfbuzz, sheenbidi, unibreak, skribidi, font_richtext_null, physics_2d, box2d, script_box2d]
       emscriptenLinkFlags: [USE_WEBGPU=1, GL_WORKAROUND_SAFARI_GETCONTEXT_BUG=0, ASYNCIFY=1, ASYNCIFY_IGNORE_INDIRECT=1, 'ASYNCIFY_ADD=["main","dmEngineCreate(*)","requestDeviceCallback(*)","WebGPUCreateSwapchain(*)","instanceRequestAdapterCallback(*)"]']
   wasm_pthread-web:
     context:
-      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, liveupdate, datastore, image, graphics, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold]
-      excludeSymbols: [ScriptModelExt, ScriptRecord, ScriptImageExt, GraphicsAdapterOpenGL, ScriptBullet3DExt]
+      excludeLibs: [gamesys_model, gamesys_rig, rig, record, record_script, liveupdate, datastore, image, graphics, font, font_richtext, physics, LinearMath, BulletDynamics, BulletCollision, script_bullet3d, box2d_defold, script_box2d_defold, decoder_wav]
+      excludeSymbols: [ScriptModelExt, ScriptRecord, ScriptImageExt, GraphicsAdapterOpenGL, ScriptBullet3DExt, AudioDecoderWav, ResourceTypeWav]
       symbols: [GraphicsAdapterWebGPU]
       libs: [gamesys_rig_null, gamesys_model_null, rig_null, liveupdate_null, datastore_null, image_null, graphics_webgpu, font_skribidi, harfbuzz, sheenbidi, unibreak, skribidi, font_richtext_null, physics_2d, box2d, script_box2d]
       emscriptenLinkFlags: [USE_WEBGPU=1, GL_WORKAROUND_SAFARI_GETCONTEXT_BUG=0, ASYNCIFY=1, ASYNCIFY_IGNORE_INDIRECT=1, 'ASYNCIFY_ADD=["main","dmEngineCreate(*)","requestDeviceCallback(*)","WebGPUCreateSwapchain(*)","instanceRequestAdapterCallback(*)"]', PTHREAD_POOL_SIZE=1]

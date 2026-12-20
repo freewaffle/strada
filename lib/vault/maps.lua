@@ -1,18 +1,21 @@
 local type = type
 local pairs = pairs
 local error = error
+local strf = string.format
 
 local file = sys.get_save_file("strada", "maps")
 local maps = sys.load(file)
 
-for key, data in pairs(maps) do
-	if type(key) ~= "string" then
-		error("vault.maps: invalid key type, expected string", 0)
+local counter = 0
+
+for index, data in ipairs(maps) do
+	if type(data) ~= "table" then
+		error(strf("vault.maps: %d: invalid data type, expected table", index), 0)
 	end
 
-	if type(data) ~= "table" then
-		error("vault.maps: invalid data type, expected table", 0)
-	end
+	counter = counter + 1
 end
+
+print(strf("%d user maps", counter))
 
 return maps

@@ -1,0 +1,17 @@
+INFO:DLIB: Writing log to: ./log.txt
+INFO:GRAPHICS: Vulkan device selected: AMD Radeon Graphics (RADV RAVEN2)
+INFO:ENGINE: Loading data from: build/default
+INFO:LFS: Registered LuaFileSystem Extension
+INFO:SOUND:   DSP backend: SSE
+INFO:SOUND: Sound
+INFO:SOUND:   nSamplesPerSec:   48000
+INFO:SOUND:        useThread:   1
+INFO:ENGINE: Initialised sound device 'default'
+INFO:RENDER: Render execution: inline (threaded rendering excluded by build)
+INFO:PHYSICS: Created physics context: Box2D v3.2.0
+DEBUG:SCRIPT: loaded locale file
+DEBUG:SCRIPT: checking locale contents...
+DEBUG:SCRIPT: finished checking locale contents
+DEBUG:SCRIPT: editor: acquired input focus
+DEBUG:SCRIPT: wm.button: set callback "on_click"
+DEBUG:SCRIPT: tile_editor: acquired input focus

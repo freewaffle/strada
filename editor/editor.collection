@@ -18,7 +18,7 @@ embedded_instances {
 embedded_instances {
   id: "map"
   data: "components {\n"
-  "  id: \"editor\"\n"
+  "  id: \"script\"\n"
   "  component: \"/editor/tile_editor/tile_editor.script\"\n"
   "}\n"
   "components {\n"
